@@ -8,4 +8,21 @@
 int commande_externe(char *commande);
 
 
+/** @brief Recherche le premier symbole de redirection dans une commande.
+ *  @param commande une chaîne de caractères représentant la commande à analyser.
+ *  @return un pointeur vers le premier symbole de redirection trouvé, ou NULL si aucun symbole n'a été trouvé.
+ */
+char* find_redirection_symbol(char *commande);
+
+/** @brief Recherche le fichier de redirection associé à une commande.
+ *  @param commande une chaîne de caractères représentant la commande à analyser.
+ *  @return un pointeur vers le nom du fichier de redirection trouvé, ou NULL si aucun fichier n'a été trouvé.
+ */
+char* find_redirection_file(char *commande);
+
+/** @brief Recherche la commande associée à une redirection dans une commande.
+ *  @param commande une chaîne de caractères représentant la commande à analyser.
+ *  @return un pointeur vers la commande trouvée, ou NULL si aucune commande n'a été trouvée.
+ */
+char* find_redirection_command(char *commande);
 #endif //externe_h

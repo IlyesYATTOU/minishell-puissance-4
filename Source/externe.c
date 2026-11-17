@@ -1,4 +1,5 @@
 #include "externe.h"
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -44,4 +45,73 @@ int commande_externe(char *commande) {
     }
 
     return 0;
+}
+
+static char *redirection_position(char *commande) {
+    if (commande == NULL) {
+        return NULL;
+    }
+
+    while (*commande != '\0') {
+        if (*commande == '>' || *commande == '<') {
+            return commande;
+        }
+        commande++;
+    }
+
+    return NULL;
+}
+
+char* find_redirection_symbol(char *commande) {
+    char *position = redirection_position(commande);
+
+    if (position == NULL) {
+        return NULL;
+    }
+
+    position[1] = '\0';
+    return position;
+}
+
+char* find_redirection_file(char *commande) {
+    char *symbol = redirection_position(commande);
+    if (symbol == NULL) {
+        return NULL;
+    }
+
+    char *file = symbol + 1;
+    while (isspace((unsigned char)*file)) {
+        file++;
+    }
+
+    if (*file == '\0') {
+        return NULL;
+    }
+
+    char *end = file;
+    while (*end != '\0' && !isspace((unsigned char)*end)) {
+        end++;
+    }
+    *end = '\0';
+
+    return file;
+}
+
+char* find_redirection_command(char *commande) {
+    char *symbol = redirection_position(commande);
+    if (symbol == NULL) {
+        return NULL;
+    }
+
+    char *end = symbol;
+    while (end > commande && isspace((unsigned char)end[-1])) {
+        end--;
+    }
+    *end = '\0';
+
+    while (isspace((unsigned char)*commande)) {
+        commande++;
+    }
+
+    return *commande == '\0' ? NULL : commande;
 }
