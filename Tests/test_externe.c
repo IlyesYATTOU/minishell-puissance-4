@@ -1,4 +1,4 @@
-#include "./../Source/externe.h"
+#include "./../src/externe.h"
 #include "test_externe.h"
 #include <stdio.h>
 #include <string.h>
@@ -47,16 +47,19 @@ int test_find_redirection_command() {
     char commande2[] = "cat < input.txt";
     char commande3[] = "echo Hello World";
     char commande4[] = "grep 'pattern' file.txt > result.txt";
+    char commande5[] = "ls | grep .c > result.txt";
 
     char *result1 = find_redirection_command(commande1);
     char *result2 = find_redirection_command(commande2);
     char *result3 = find_redirection_command(commande3);
     char *result4 = find_redirection_command(commande4);
+    char *result5 = find_redirection_command(commande5);
 
     assert(result1 != NULL && strcmp(result1, "ls") == 0);
     assert(result2 != NULL && strcmp(result2, "cat") == 0);
     assert(result3 == NULL);
     assert(result4 != NULL && strcmp(result4, "grep 'pattern' file.txt") == 0);
+    assert(result5 != NULL && strcmp(result5, "grep .c") == 0);
     return 0; // All tests passed
 }
 

@@ -3,7 +3,7 @@ CFLAGS  := -Wall -Wextra -std=c99 -g -fsanitize=address,leak -Werror -pthread
 LDFLAGS := -fsanitize=address,leak
 
 BUILD_DIR := Build
-SOURCE_DIR := Source
+SOURCE_DIR := src
 TEST_SOURCES := $(wildcard Tests/*.c)
 TEST_BINARIES := $(patsubst Tests/%.c,$(BUILD_DIR)/%,$(TEST_SOURCES))
 

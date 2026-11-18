@@ -103,15 +103,22 @@ char* find_redirection_command(char *commande) {
         return NULL;
     }
 
+    char *start = commande;
+    for (char *position = commande; position < symbol; position++) {
+        if (*position == '|') {
+            start = position + 1;
+        }
+    }
+
+    while (start < symbol && isspace((unsigned char)*start)) {
+        start++;
+    }
+
     char *end = symbol;
-    while (end > commande && isspace((unsigned char)end[-1])) {
+    while (end > start && isspace((unsigned char)end[-1])) {
         end--;
     }
     *end = '\0';
 
-    while (isspace((unsigned char)*commande)) {
-        commande++;
-    }
-
-    return *commande == '\0' ? NULL : commande;
+    return start == end ? NULL : start;
 }
