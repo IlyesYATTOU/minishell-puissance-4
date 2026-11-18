@@ -12,8 +12,15 @@ int find_pipe_position(char *commande) {
         return -1;
     }
 
+    char quote = '\0';
     for (int i = 0; commande[i] != '\0'; i++) {
-        if (commande[i] == '|') {
+        if (quote != '\0') {
+            if (commande[i] == quote) {
+                quote = '\0';
+            }
+        } else if (commande[i] == '"' || commande[i] == '\'') {
+            quote = commande[i];
+        } else if (commande[i] == '|') {
             return i;
         }
     }

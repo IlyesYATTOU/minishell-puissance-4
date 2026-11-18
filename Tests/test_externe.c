@@ -63,10 +63,30 @@ int test_find_redirection_command() {
     return 0; // All tests passed
 }
 
+int test_quote_handling() {
+    char commande1[] = "echo \"Hello | World\" > output.txt";
+    char commande2[] = "cat < 'input | file.txt'";
+
+    assert(find_pipe_position(commande1) == -1);
+    assert(find_pipe_position(commande2) == -1);
+    assert(find_redirection_symbol(commande1) != NULL && strcmp(find_redirection_symbol(commande1), ">") == 0);
+    assert(find_redirection_symbol(commande2) != NULL && strcmp(find_redirection_symbol(commande2), "<") == 0);
+    assert(find_redirection_file(commande1) != NULL && strcmp(find_redirection_file(commande1), "output.txt") == 0);
+    assert(find_redirection_file(commande2) != NULL && strcmp(find_redirection_file(commande2), "input | file.txt") == 0);
+    char pipe_in_quotes[] = "echo \"a|b\"";
+    assert(find_pipe_position(pipe_in_quotes) == -1);
+    char pipe_outside_quotes[] = "echo \"a|b\" | grep \"Nov 18\"";
+    assert(find_pipe_position(pipe_outside_quotes) == 11);
+    char redirection_in_quotes[] = "echo \"a>b\"";
+    assert(find_redirection_symbol(redirection_in_quotes) == NULL);
+    return 0; // All tests passed
+}
+
 int main() {
     test_find_redirection_symbole();
     test_find_redirection_file();
     test_find_redirection_command();
+    test_quote_handling();
     printf(green("test_externe passed!\n"));
     return 0;
 }
