@@ -51,7 +51,16 @@ char* get_pipe_command2(char *commande);
  */
 int apply_command_pipe(char *commande);
 
+/** @brief Applique une redirection standard à une commande externe.
+ *  @param commande la commande contenant une redirection < ou >.
+ *  @return le statut de la commande exécutée.
+ */
+int apply_command_redirection(char *commande);
 
+/** @brief Exécute une commande après application d'une redirection éventuelle.
+ *  @param commande la commande à exécuter.
+ */
+void executer_commande_avec_redirection(char *commande);
 
 
 #endif //externe_h

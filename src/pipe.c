@@ -55,26 +55,7 @@ char* get_pipe_command2(char *commande) {
 }
 
 static void executer_commande_pipe(char *commande) {
-    char *argv[64];
-    char *token;
-    size_t argc = 0;
-
-    token = strtok(commande, " \t\n");
-    while (token != NULL && argc < 63) {
-        argv[argc++] = token;
-        token = strtok(NULL, " \t\n");
-    }
-
-    if (token != NULL || argc == 0) {
-        fprintf(stderr, "Commande invalide ou trop longue\n");
-        _exit(1);
-    }
-
-    argv[argc] = NULL;
-    execvp(argv[0], argv);
-
-    perror("execvp");
-    _exit(127);
+    executer_commande_avec_redirection(commande);
 }
 
 int apply_command_pipe(char *commande) {

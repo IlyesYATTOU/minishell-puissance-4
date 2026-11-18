@@ -72,7 +72,9 @@ char* find_redirection_symbol(char *commande) {
         return NULL;
     }
 
-    return position;
+    static char sortie[] = ">";
+    static char entree[] = "<";
+    return *position == '>' ? sortie : entree;
 }
 
 char* find_redirection_file(char *commande) {
@@ -124,4 +126,3 @@ char* find_redirection_command(char *commande) {
 
     return start == end ? NULL : start;
 }
-
