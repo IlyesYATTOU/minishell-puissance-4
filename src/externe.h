@@ -25,4 +25,27 @@ char* find_redirection_file(char *commande);
  *  @return un pointeur vers la commande trouvée, ou NULL si aucune commande n'a été trouvée.
  */
 char* find_redirection_command(char *commande);
+
+/** @brief Recherche la position du premier symbole de pipe dans une commande.
+ *  @param commande une chaîne de caractères représentant la commande à analyser.
+ *  @return l'index du premier symbole de pipe trouvé, ou -1 si aucun symbole n'a été trouvé.
+ */
+int find_pipe_position(char *commande);
+
+/** @brief Récupère la première commande avant le symbole de pipe dans une commande.
+ *  @param commande une chaîne de caractères représentant la commande à analyser.
+ *  @return un pointeur vers la première commande trouvée, ou NULL si aucune commande n'a été trouvée.
+ */
+char* get_pipe_command1(char *commande);
+
+/** @brief Récupère la deuxième commande après le symbole de pipe dans une commande.
+ *  @param commande une chaîne de caractères représentant la commande à analyser.
+ *  @return un pointeur vers la deuxième commande trouvée, ou NULL si aucune commande n'a été trouvée.
+ */
+char* get_pipe_command2(char *commande);
+
+
+
+
 #endif //externe_h
+
