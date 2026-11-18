@@ -45,6 +45,13 @@ char* get_pipe_command1(char *commande);
 char* get_pipe_command2(char *commande);
 
 
+/** @brief Applique une commande avec un pipe.
+ *  @param commande une chaîne de caractères représentant la commande à exécuter.
+ *  @return 0 si la commande a été exécutée avec succès, sinon une valeur différente de zéro.
+ */
+int apply_command_pipe(char *commande);
+
+
 
 
 #endif //externe_h

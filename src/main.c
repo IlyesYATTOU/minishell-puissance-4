@@ -27,6 +27,14 @@ int main() {
             continue;
         }
 
+        // Détection du pipe
+        int position = find_pipe_position(input);
+
+        if (position != -1) {
+            apply_command_pipe(input);
+            continue;
+        }
+
         // Commandes internes
         
         if (strcmp(input, "quit") == 0) {

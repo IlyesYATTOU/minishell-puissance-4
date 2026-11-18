@@ -1,3 +1,4 @@
+#define _POSIX_C_SOURCE 200809L
 #include "externe.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -6,6 +7,8 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include <signal.h>
+#include <errno.h>
 
 int commande_externe(char *commande) {
     char *argv[64];
@@ -69,7 +72,6 @@ char* find_redirection_symbol(char *commande) {
         return NULL;
     }
 
-    position[1] = '\0';
     return position;
 }
 
@@ -123,50 +125,3 @@ char* find_redirection_command(char *commande) {
     return start == end ? NULL : start;
 }
 
-
-int find_pipe_position(char *commande) {
-    if (commande == NULL) {
-        return -1;
-    }
-
-    for (int i = 0; commande[i] != '\0'; i++) {
-        if (commande[i] == '|') {
-            return i;
-        }
-    }
-
-    return -1;
-}
-
-char* get_pipe_command1(char *commande) {
-    int pipe_position = find_pipe_position(commande);
-    if (pipe_position == -1) {
-        return NULL;
-    }
-
-    char *command1 = (char *)malloc(pipe_position + 1);
-    if (command1 == NULL) {
-        perror("malloc");
-        exit(EXIT_FAILURE);
-    }
-
-    strncpy(command1, commande, pipe_position);
-    command1[pipe_position] = '\0';
-
-    return command1;
-}
-
-char* get_pipe_command2(char *commande) {
-    int pipe_position = find_pipe_position(commande);
-    if (pipe_position == -1) {
-        return NULL;
-    }
-
-    char *command2 = strdup(commande + pipe_position + 1);
-    if (command2 == NULL) {
-        perror("strdup");
-        exit(EXIT_FAILURE);
-    }
-
-    return command2;
-}
