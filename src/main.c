@@ -44,7 +44,13 @@ int main() {
         } else if (strcmp(input, "status") == 0) {
             continue;
         } else {
-            commande_externe(input);
+            if (find_pipe_position(input) != -1) {
+                apply_command_pipe(input);
+            } else if (find_redirection_symbol(input) != NULL) {
+                apply_command_redirection(input);
+            } else {
+                commande_externe(input);
+            }
             continue;
         }
         // Commandes externes

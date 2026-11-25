@@ -14,13 +14,13 @@ TARGET := main
 
 all: $(TARGET) 
 
-main: $(BUILD_DIR)/main.o $(BUILD_DIR)/externe.o
+main: $(BUILD_DIR)/main.o $(BUILD_DIR)/externe.o $(BUILD_DIR)/pipe.o $(BUILD_DIR)/redirection.o
 	$(CC) $(LDFLAGS) -o $@ $^
 
 run: $(TARGET)
 	./$(TARGET)
 
-test: $(BUILD_DIR)/test.o $(BUILD_DIR)/externe.o
+test: $(BUILD_DIR)/test.o $(BUILD_DIR)/externe.o $(BUILD_DIR)/pipe.o $(BUILD_DIR)/redirection.o
 	$(CC) $(LDFLAGS) -o $@ $^
 
 tests: $(TEST_BINARIES)
@@ -32,7 +32,7 @@ tests: $(TEST_BINARIES)
 $(BUILD_DIR)/%.o: $(SOURCE_DIR)/%.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(BUILD_DIR)/%: Tests/%.c $(BUILD_DIR)/externe.o | $(BUILD_DIR)
+$(BUILD_DIR)/%: Tests/%.c $(BUILD_DIR)/externe.o $(BUILD_DIR)/pipe.o $(BUILD_DIR)/redirection.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^
 
 $(BUILD_DIR):
