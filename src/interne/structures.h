@@ -69,4 +69,20 @@ void destroy_board(Board *board);
  */
 void destroy_history(Historique *history);
 
+/**
+ * @brief Affiche le plateau de jeu dans la console.
+ * @param board un pointeur vers le plateau de jeu à afficher.
+ * @author Louis Bernamont
+ */
+void print_board(Board *board);
+
+/**
+ * @brief Vérifie si un joueur a gagné la partie.
+ * @param board un pointeur vers le plateau de jeu.
+ * @param joueur le joueur à vérifier (0 ou 1).
+ * @return 1 si le joueur a gagné, 0 sinon.
+ * @author Louis Bernamont
+ */
+int check_victory(Board *board, int joueur);
+
 #endif // STRUCTURES_H

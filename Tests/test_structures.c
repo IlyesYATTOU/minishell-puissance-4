@@ -5,6 +5,14 @@
 #include <stdlib.h>
 
 
+static void clear_board(Board *board) {
+    for (int i = 0; i < board->rows; i++) {
+        for (int j = 0; j < board->cols; j++) {
+            board->cases[i][j] = 2;
+        }
+    }
+}
+
 int main(void) {
     assert(create_board(3, 4) == NULL);
     assert(create_board(4, 3) == NULL);
@@ -36,6 +44,44 @@ int main(void) {
     assert(placer_pion(board, 1, 1) == 0);
     assert(board->cases[0][1] == 1);
     assert(placer_pion(board, 1, 0) == -1);
+
+    print_board(board);
+
+    Board *victory_board = create_board(6, 7);
+    assert(victory_board != NULL);
+    assert(check_victory(NULL, 0) == 0);
+    assert(check_victory(victory_board, 0) == 0);
+
+    for (int j = 3; j < 6; j++) {
+        victory_board->cases[5][j] = 0;
+    }
+    assert(check_victory(victory_board, 0) == 0);
+    assert(check_victory(victory_board, 1) == 0);
+    victory_board->cases[5][6] = 0;
+    assert(check_victory(victory_board, 0) == 1);
+    assert(check_victory(victory_board, 1) == 0);
+
+    clear_board(victory_board);
+    for (int i = 2; i < 6; i++) {
+        victory_board->cases[i][6] = 1;
+    }
+    assert(check_victory(victory_board, 1) == 1);
+    assert(check_victory(victory_board, 0) == 0);
+
+    clear_board(victory_board);
+    for (int i = 0; i < 4; i++) {
+        victory_board->cases[i][i] = 0;
+    }
+    assert(check_victory(victory_board, 0) == 1);
+    assert(check_victory(victory_board, 1) == 0);
+
+    clear_board(victory_board);
+    for (int i = 0; i < 4; i++) {
+        victory_board->cases[5 - i][i] = 1;
+    }
+    assert(check_victory(victory_board, 1) == 1);
+    assert(check_victory(victory_board, 0) == 0);
+    destroy_board(victory_board);
 
     Historique *history = NULL;
     history = add_to_history(history, 0, 2);

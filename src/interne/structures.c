@@ -1,4 +1,5 @@
 #include "structures.h"
+#include <stdio.h>
 #include <stdlib.h>
 
 Board* create_board(int rows, int cols) {
@@ -83,4 +84,78 @@ void destroy_history(Historique *history) {
         free(history);
         history = suivant;
     }
+}
+
+void print_board(Board *board) {
+    if (board == NULL || board->cases == NULL) {
+        return;
+    }
+    for (int i = 0; i < board->rows; i++) {
+        for (int j = 0; j < board->cols; j++) {
+            char c;
+            switch (board->cases[i][j]) {
+                case 0:
+                    c = 'X'; // Joueur 1
+                    break;
+                case 1:
+                    c = 'O'; // Joueur 2
+                    break;
+                default:
+                    c = '.'; // Vide
+                    break;
+            }
+            printf("%c ", c);
+        }
+        printf("\n");
+    }
+}
+
+int check_victory(Board *board, int joueur) {
+    if (board == NULL || board->cases == NULL) {
+        return 0;
+    }
+    // Vérification des lignes
+    for (int i = 0; i < board->rows; i++) {
+        for (int j = 0; j <= board->cols - 4; j++) {
+            if (board->cases[i][j] == joueur &&
+                board->cases[i][j + 1] == joueur &&
+                board->cases[i][j + 2] == joueur &&
+                board->cases[i][j + 3] == joueur) {
+                return 1;
+            }
+        }
+    }
+    // Vérification des colonnes
+    for (int j = 0; j < board->cols; j++) {
+        for (int i = 0; i <= board->rows - 4; i++) {
+            if (board->cases[i][j] == joueur &&
+                board->cases[i + 1][j] == joueur &&
+                board->cases[i + 2][j] == joueur &&
+                board->cases[i + 3][j] == joueur) {
+                return 1;
+            }
+        }
+    }
+    // Vérification des diagonales
+    for (int i = 0; i <= board->rows - 4; i++) {
+        for (int j = 0; j <= board->cols - 4; j++) {
+            if (board->cases[i][j] == joueur &&
+                board->cases[i + 1][j + 1] == joueur &&
+                board->cases[i + 2][j + 2] == joueur &&
+                board->cases[i + 3][j + 3] == joueur) {
+                return 1;
+            }
+        }
+    }
+    for (int i = 3; i < board->rows; i++) {
+        for (int j = 0; j <= board->cols - 4; j++) {
+            if (board->cases[i][j] == joueur &&
+                board->cases[i - 1][j + 1] == joueur &&
+                board->cases[i - 2][j + 2] == joueur &&
+                board->cases[i - 3][j + 3] == joueur) {
+                return 1;
+            }
+        }
+    }
+    return 0;
 }
