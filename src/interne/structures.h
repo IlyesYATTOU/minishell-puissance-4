@@ -85,4 +85,19 @@ void print_board(Board *board);
  */
 int check_victory(Board *board, int joueur);
 
+/**
+ * @brief Affiche l'historique des coups joués dans la console, des plus ancien aux plus récents.
+ * @param history un pointeur vers l'historique à afficher.
+ * @author Louis Bernamont
+ */
+void print_history(Historique *history);
+
+/**
+ * @brief Vérifie si le plateau de jeu est plein, ce qui indique un match nul.
+ * @param board un pointeur vers le plateau de jeu.
+ * @return 1 si le plateau est plein (match nul), 0 sinon.
+ * @author Louis Bernamont
+ */
+int check_draw(Board *board);
+
 #endif // STRUCTURES_H

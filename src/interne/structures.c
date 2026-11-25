@@ -159,3 +159,23 @@ int check_victory(Board *board, int joueur) {
     }
     return 0;
 }
+
+void print_history(Historique *history) {
+    if (history == NULL) {
+        return;
+    }
+    print_history(history->suivant);
+    printf("Joueur %d a joué dans la colonne %d\n", history->joueur, history->colonne);
+}
+
+int check_draw(Board *board) {
+    if (board == NULL || board->cases == NULL) {
+        return 0;
+    }
+    for (int j = 0; j < board->cols; j++) {
+        if (board->cases[0][j] == 2) {
+            return 0; // Il y a encore des cases vides
+        }
+    }
+    return 1; // Le plateau est plein
+}

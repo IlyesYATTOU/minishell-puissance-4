@@ -51,6 +51,8 @@ int main(void) {
     assert(victory_board != NULL);
     assert(check_victory(NULL, 0) == 0);
     assert(check_victory(victory_board, 0) == 0);
+    assert(check_draw(NULL) == 0);
+    assert(check_draw(victory_board) == 0);
 
     for (int j = 3; j < 6; j++) {
         victory_board->cases[5][j] = 0;
@@ -81,6 +83,17 @@ int main(void) {
     }
     assert(check_victory(victory_board, 1) == 1);
     assert(check_victory(victory_board, 0) == 0);
+
+    clear_board(victory_board);
+    for (int i = 0; i < victory_board->rows; i++) {
+        for (int j = 0; j < victory_board->cols; j++) {
+            victory_board->cases[i][j] = (i + j) % 2;
+        }
+    }
+    victory_board->cases[0][3] = 2;
+    assert(check_draw(victory_board) == 0);
+    victory_board->cases[0][3] = 0;
+    assert(check_draw(victory_board) == 1);
     destroy_board(victory_board);
 
     Historique *history = NULL;
@@ -97,7 +110,7 @@ int main(void) {
     assert(history->suivant != NULL);
     assert(history->suivant->joueur == 0);
     assert(history->suivant->colonne == 2);
-
+    print_history(history);
     destroy_history(history);
     destroy_board(board);
 
