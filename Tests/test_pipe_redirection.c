@@ -42,6 +42,6 @@ int main(void) {
     remove("test_input.txt");
     remove("test_pipe_output.txt");
 
-    printf("\033[32mtest_pipe_redirection passed!\n");
+    printf("\033[32mtest_pipe_redirection passed!\033[0m\n");
     return 0;
 }

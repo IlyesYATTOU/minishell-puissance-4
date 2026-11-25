@@ -12,21 +12,70 @@
 
 int commande_externe(char *commande) {
     char *argv[64];
-    char *token;
     size_t argc = 0;
+    char *read = commande;
+    char *write = commande;
+    char quote = '\0';
+    char *argument = NULL;
 
-    token = strtok(commande, " \t\n");
-    while (token != NULL && argc < sizeof(argv) / sizeof(argv[0]) - 1) {
-        argv[argc++] = token;
-        token = strtok(NULL, " \t\n");
+    while (*read != '\0') {
+        if (quote != '\0') {
+            if (*read == quote) {
+                quote = '\0';
+                read++;
+            } else if (*read == '\\' && quote == '"' && read[1] != '\0') {
+                read++;
+                *write++ = *read++;
+            } else {
+                *write++ = *read++;
+            }
+            continue;
+        }
+
+        if (*read == '"' || *read == '\'') {
+            if (argument == NULL) {
+                argument = write;
+            }
+            quote = *read++;
+            continue;
+        }
+
+        if (isspace((unsigned char)*read)) {
+            if (argument != NULL) {
+                *write++ = '\0';
+                argv[argc++] = argument;
+                argument = NULL;
+                if (argc >= sizeof(argv) / sizeof(argv[0]) - 1) {
+                    fprintf(stderr, "Erreur : commande trop longue\n");
+                    return 1;
+                }
+            }
+            read++;
+            continue;
+        }
+
+        if (argument == NULL) {
+            argument = write;
+        }
+        *write++ = *read++;
     }
 
-    if (token != NULL) {
-        fprintf(stderr, "Erreur : commande trop longue\n");
+    if (quote != '\0') {
+        fprintf(stderr, "Erreur : guillemets non fermes\n");
         return 1;
     }
 
+    if (argument != NULL) {
+        *write = '\0';
+        argv[argc++] = argument;
+    }
+
     if (argc == 0) {
+        return 1;
+    }
+
+    if (argc >= sizeof(argv) / sizeof(argv[0])) {
+        fprintf(stderr, "Erreur : commande trop longue\n");
         return 1;
     }
 
@@ -55,8 +104,15 @@ static char *redirection_position(char *commande) {
         return NULL;
     }
 
+    char quote = '\0';
     while (*commande != '\0') {
-        if (*commande == '>' || *commande == '<') {
+        if (quote != '\0') {
+            if (*commande == quote) {
+                quote = '\0';
+            }
+        } else if (*commande == '"' || *commande == '\'') {
+            quote = *commande;
+        } else if (*commande == '>' || *commande == '<') {
             return commande;
         }
         commande++;
@@ -90,6 +146,20 @@ char* find_redirection_file(char *commande) {
 
     if (*file == '\0') {
         return NULL;
+    }
+
+    if (*file == '"' || *file == '\'') {
+        char quote = *file++;
+        char *write = file;
+        char *read = file;
+        while (*read != '\0' && *read != quote) {
+            *write++ = *read++;
+        }
+        if (*read == quote) {
+            read++;
+        }
+        *write = '\0';
+        return file;
     }
 
     char *end = file;

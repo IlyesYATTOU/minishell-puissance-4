@@ -16,7 +16,7 @@
 │   └── Réunions
 ├── Makefile
 ├── README.md
-└── Source
+└── src
     ├── externe.c
     ├── externe.h
     └── main.c
