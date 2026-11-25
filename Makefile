@@ -32,7 +32,10 @@ tests: $(TEST_BINARIES)
 $(BUILD_DIR)/%.o: $(SOURCE_DIR)/%.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(BUILD_DIR)/%: Tests/%.c $(BUILD_DIR)/externe.o $(BUILD_DIR)/pipe.o $(BUILD_DIR)/redirection.o | $(BUILD_DIR)
+$(BUILD_DIR)/structures.o: src/interne/structures.c src/interne/structures.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/%: Tests/%.c $(BUILD_DIR)/externe.o $(BUILD_DIR)/pipe.o $(BUILD_DIR)/redirection.o $(BUILD_DIR)/structures.o | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^
 
 $(BUILD_DIR):

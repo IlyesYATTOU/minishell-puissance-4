@@ -16,6 +16,7 @@
 │   └── Réunions
 ├── Makefile
 ├── README.md
+├── Tests
 └── src
     ├── externe.c
     ├── externe.h
@@ -39,10 +40,16 @@ Pour nettoyer le projet (supprimer les fichiers .o et l'exécutable):
 make clean
 ```
 
-Pour exécuter le projet (après compilation):
+Pour exécuter le projet :
 
 ```bash
-./main
+make run
+```
+
+Pour lancer les tests unitaires :
+
+```bash
+make tests
 ```
 
 ## Gestion du Git
