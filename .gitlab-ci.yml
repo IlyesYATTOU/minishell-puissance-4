@@ -1,8 +1,8 @@
 stages:
-  - test
+  - tests
 
-tests:
-  stage: test
+test:
+  stage: tests
 
   image: gcc:latest
 
