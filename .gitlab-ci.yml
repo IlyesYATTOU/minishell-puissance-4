@@ -1,0 +1,11 @@
+stages:
+  - test
+
+tests:
+  stage: test
+
+  image: gcc:latest
+
+  script:
+    - make tests
+
