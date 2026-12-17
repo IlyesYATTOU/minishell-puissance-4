@@ -100,4 +100,21 @@ void print_history(Historique *history);
  */
 int check_draw(Board *board);
 
+/**
+ * @brief Counts the tiles owned by a player.
+ * @param board the board to evaluate.
+ * @param player the player whose tiles are counted (0 or 1).
+ * @return the number of tiles owned by the player, or 0 for invalid input.
+ */
+int heuristic(Board *board, int player);
+
+/**
+ * @brief Evaluates the best minimax score for the player to move.
+ * @param board the board to evaluate; it is not modified.
+ * @param player the player to move (0 or 1).
+ * @param max_depth the maximum search depth in plies.
+ * @return the tile-count advantage for player, or a terminal win/loss score.
+ */
+int minmax(Board *board, int player, int max_depth);
+
 #endif // STRUCTURES_H

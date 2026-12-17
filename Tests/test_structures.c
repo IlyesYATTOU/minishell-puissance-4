@@ -63,6 +63,28 @@ int main(void) {
     assert(check_victory(victory_board, 0) == 1);
     assert(check_victory(victory_board, 1) == 0);
 
+    Board *search_board = create_board(4, 4);
+    assert(search_board != NULL);
+    search_board->cases[3][0] = 0;
+    search_board->cases[3][1] = 0;
+    search_board->cases[3][2] = 0;
+    search_board->cases[2][1] = 1;
+    assert(heuristic(search_board, 0) == 3);
+    assert(heuristic(search_board, 1) == 1);
+    assert(minmax(search_board, 0, 1) > 10000);
+    assert(search_board->cases[3][3] == 2);
+    assert(minmax(search_board, 0, 0) == 2);
+    destroy_board(search_board);
+
+    Board *blocking_board = create_board(4, 4);
+    assert(blocking_board != NULL);
+    blocking_board->cases[3][0] = 1;
+    blocking_board->cases[3][1] = 1;
+    blocking_board->cases[3][2] = 1;
+    assert(minmax(blocking_board, 0, 2) > -10000);
+    assert(blocking_board->cases[3][3] == 2);
+    destroy_board(blocking_board);
+
     clear_board(victory_board);
     for (int i = 2; i < 6; i++) {
         victory_board->cases[i][6] = 1;

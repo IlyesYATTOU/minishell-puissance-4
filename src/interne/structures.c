@@ -2,6 +2,84 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#define MINMAX_WIN_SCORE 1000000
+
+static int minmax_search(Board *board, int player, int root_player, int depth) {
+    int opponent = 1 - root_player;
+
+    if (check_victory(board, root_player)) {
+        return MINMAX_WIN_SCORE;
+    }
+    if (check_victory(board, opponent)) {
+        return -MINMAX_WIN_SCORE;
+    }
+    if (depth == 0 || check_draw(board)) {
+        return heuristic(board, root_player) - heuristic(board, opponent);
+    }
+
+    int maximizing = player == root_player;
+    int best_score = maximizing ? -MINMAX_WIN_SCORE : MINMAX_WIN_SCORE;
+    int found_move = 0;
+
+    for (int col = 0; col < board->cols; col++) {
+        int row = board->rows - 1;
+        while (row >= 0 && board->cases[row][col] != 2) {
+            row--;
+        }
+        if (row < 0) {
+            continue;
+        }
+
+        board->cases[row][col] = player;
+        int score = minmax_search(board, 1 - player, root_player, depth - 1);
+        board->cases[row][col] = 2;
+        found_move = 1;
+
+        if ((maximizing && score > best_score) ||
+            (!maximizing && score < best_score)) {
+            best_score = score;
+        }
+    }
+
+    if (!found_move) {
+        return heuristic(board, root_player) - heuristic(board, opponent);
+    }
+    return best_score;
+}
+
+int heuristic(Board *board, int player) {
+    if (board == NULL || board->cases == NULL ||
+        (player != 0 && player != 1)) {
+        return 0;
+    }
+
+    int count = 0;
+    for (int row = 0; row < board->rows; row++) {
+        if (board->cases[row] == NULL) {
+            return 0;
+        }
+        for (int col = 0; col < board->cols; col++) {
+            if (board->cases[row][col] == player) {
+                count++;
+            }
+        }
+    }
+    return count;
+}
+
+int minmax(Board *board, int player, int max_depth) {
+    if (board == NULL || board->cases == NULL || board->rows <= 0 ||
+        board->cols <= 0 || (player != 0 && player != 1) || max_depth < 0) {
+        return 0;
+    }
+    for (int row = 0; row < board->rows; row++) {
+        if (board->cases[row] == NULL) {
+            return 0;
+        }
+    }
+    return minmax_search(board, player, player, max_depth);
+}
+
 Board* create_board(int rows, int cols) {
     if (rows <= 3 || cols <= 3) {
         return NULL; // Vérification des dimensions valides
