@@ -4,8 +4,16 @@
 
 #define MINMAX_WIN_SCORE 1000000
 
+atomic_llong minmax_noeuds;
+atomic_bool *minmax_stop;
+
 static int minmax_search(Board *board, int player, int root_player, int depth) {
     int opponent = 1 - root_player;
+    
+    atomic_fetch_add(&minmax_noeuds, 1);
+    if (minmax_stop && atomic_load(minmax_stop)) {
+        return 0;
+    }
 
     if (check_victory(board, root_player)) {
         return MINMAX_WIN_SCORE;

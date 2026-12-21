@@ -1,5 +1,9 @@
 #ifndef STRUCTURES_H
 #define STRUCTURES_H
+#include <stdatomic.h>
+
+extern atomic_llong minmax_noeuds;
+extern atomic_bool *minmax_stop;
 
 /** 
  * @brief Représente le plateau de jeu dans le jeu de puissance 4.
