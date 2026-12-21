@@ -409,3 +409,95 @@ static void cmd_help(int argc, char **argv) {
         printf("erreur : commande inconnue %s \n", argv[1]);
     }
 }
+
+void commandes_init(void) {
+    struct sigaction sa = {0};
+    sa.sa_handler = sur_sigint;
+    sa.sa_flags = SA_RESTART;
+    sigemptyset(&sa.sa_mask);
+    sigaction(SIGINT, &sa, NULL);
+    cfg = DEFAUT;
+    jeu = (Partie){.board=create_board(cfg.rows, cfg.cols)};
+    if (!jeu.board) {
+        perror("create_board");
+        exit(EXIT_FAILURE);
+    }
+}
+
+void commandes_fi(void) {
+    arreter_ia();
+    liberer(&jeu);
+}
+
+int commande_interne(const char *ligne) {
+    char copie[256];
+    char *argv[MAX_ARGS];
+    char *reste;
+    int argc =0;
+    snprintf(copie, sizeof copie, "%s", ligne);
+    for (char *t = strtok_r(copie, " \t", &reste); t&& argc<MAX_ARGS; t = strtok_r(NULL, " \t", &reste)) {
+        argv[argc++] =t;
+    }
+    
+    if (argc==0) {
+        return 1;
+    }
+    
+    size_t i=0;
+    while (i<NB_AIDE && strcmp(argv[0], AIDE[i].nom)) {
+        i++;
+    }
+
+    if (i==NB_AIDE) {
+        return 0;
+    }
+
+    if (!strcmp(argv[0], "quit")) {
+        return -1;
+    }
+
+    if (!strcmp(argv[0], "new")) {
+        cmd_new(argc, argv);
+        return 1;
+    }
+
+    pthread_mutex_lock(&mtx);
+    if (!strcmp(argv[0], "config")) {
+        cmd_config(argc, argv);
+    }
+
+    else if (!strcmp(argv[0], "moves")) {
+        cmd_moves();
+    }
+
+    else if (!strcmp(argv[0], "status")) {
+        cmd_status();
+    }
+
+    else if (!strcmp(argv[0], "board")) {
+        cmd_board();
+    }
+
+    else if (!strcmp(argv[0], "stats")) {
+        cmd_stats();
+    }
+
+    else if (!strcmp(argv[0], "help")) {
+        cmd_help(argc, argv);
+    }
+
+    pthread_mutex_unlock(&mtx);
+    if (!strcmp(argv[0], "play")) {
+        cmd_play(argc,argv);
+    }
+
+    else if (!strcmp(argv[0], "search")) {
+        cmd_search(argc,argv);
+    }
+    
+    else if (!strcmp(argv[0], "bench")) {
+        cmd_bench();
+    }
+
+    return 1;
+}

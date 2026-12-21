@@ -1,4 +1,5 @@
 #include "externe.h"
+#include "interne/commandes.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -9,6 +10,8 @@
 
 int main() {
     char input[MAX_INPUT];
+
+    commandes_init();
 
     while (1) {
         printf("arena-ai> ");
@@ -28,33 +31,25 @@ int main() {
         }
 
         // Commandes internes
-        
-        if (strcmp(input, "quit") == 0) {
-            break; //Quitte le programme, seule commande interne pour l'instant
-        } else if (strncmp(input, "new", 3) == 0) {
+        int r = commande_interne(input);
+        if (r==-1) {
+            break;
+        }
+
+        if (r == 1) {
             continue;
-        } else if (strcmp(input, "config") == 0) {
-            continue;
-        } else if (strcmp(input, "play") == 0) {
-            continue;
-        } else if (strcmp(input, "search") == 0) {
-            continue;
-        } else if (strcmp(input, "moves") == 0) {
-            continue;
-        } else if (strcmp(input, "status") == 0) {
-            continue;
+        }
+
+        if (find_pipe_position(input) != -1) {
+            apply_command_pipe(input);
+        } else if (find_redirection_symbol(input) != NULL) {
+            apply_command_redirection(input);
         } else {
-            if (find_pipe_position(input) != -1) {
-                apply_command_pipe(input);
-            } else if (find_redirection_symbol(input) != NULL) {
-                apply_command_redirection(input);
-            } else {
-                commande_externe(input);
-            }
-            continue;
+            commande_externe(input);
         }
         // Commandes externes
     }
 
+    commandes_fin();
     return 0;
 }
