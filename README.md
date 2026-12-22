@@ -2,6 +2,8 @@
 
 Interpréteur de commandes en C destiné à piloter un moteur de Puissance 4 doté d'une IA. Projet Système de TELECOM Nancy (2026-2027), en cours de développement.
 
+**Technologies** : C99, appels système POSIX, Make
+
 ## Aperçu
 
 ![Session de l'interpréteur : commandes, pipe, redirections et commande inconnue](captures/session.png)
