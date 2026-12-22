@@ -9,38 +9,72 @@ Interpréteur de commandes en C destiné à piloter un moteur de Puissance 4 dot
 | Commandes externes, pipe (`cmd1 \| cmd2`) et redirections (`<`, `>`) | Fait |
 | Plateau, historique, détection de victoire et de match nul | Fait |
 | IA minimax | Fait, pas encore reliée à l'interpréteur |
-| Commandes de jeu (`new`, `config`, `play`, `search`, `moves`, `status`) | Reconnues, sans effet |
+| Commandes de jeu (`new`, `config`, `play`, `search`, `moves`, `status`) | Reconnues, sans effet ; développement en cours sur la branche `commandes_internes` |
 
 ## Compilation et lancement
 
-Il faut `make` et un compilateur C avec AddressSanitizer (`gcc` ou `clang`).
+Il faut `make` et un compilateur C avec AddressSanitizer (`gcc` ou `clang`). Il n'y a pas d'autre dépendance.
 
 ```bash
-make        # compile
-make run    # lance l'interpréteur
-make tests  # compile et lance les tests
+make        # compile l'exécutable ./main
+make run    # compile si besoin et lance l'interpréteur
+make tests  # compile et lance tous les tests
 make clean  # supprime les fichiers générés
 ```
 
-Exemple :
+Pour choisir le compilateur : `make CC=clang`.
+
+## Utilisation
 
 ```text
 arena-ai> echo bonjour | wc -c
 8
+arena-ai> echo "a | b" > notes.txt
+arena-ai> cat < notes.txt
+a | b
+arena-ai> nexistepas
+nexistepas: No such file or directory
 arena-ai> quit
 ```
+
+`quit` ou Ctrl+D ferme l'interpréteur. Les guillemets simples et doubles protègent les espaces et les symboles `|`, `<` et `>`.
+
+## Tests
+
+`make tests` lance les quatre programmes de `Tests/` et renvoie une erreur si l'un d'eux échoue :
+
+| Programme | Ce qui est vérifié |
+|---|---|
+| `test_externe` | Découpage en arguments, guillemets, recherche des symboles, statut des commandes |
+| `test_pipe_redirection` | Exécution des pipes et des redirections, syntaxes refusées |
+| `test_structures` | Plateau, victoire, match nul, historique et minimax |
+| `test_interpreteur` | L'exécutable `./main` : `quit`, commande inexistante, ligne trop longue |
+
+La CI GitLab (`.gitlab-ci.yml`) lance la même commande.
 
 ## Structure
 
 ```text
-src/main.c               Boucle de l'interpréteur
-src/externe.c            Commandes externes
-src/pipe.c               Pipes
-src/redirection.c        Redirections
-src/interne/structures.c Plateau, historique et minimax
-Tests/                   Tests unitaires
-Gestion_de_Projet/       Comptes rendus de réunion
+src/main.c                Boucle de l'interpréteur
+src/analyse.c             Découpage en arguments, guillemets, recherche de symboles
+src/externe.c             Lancement et attente des commandes externes
+src/pipe.c                Pipes
+src/redirection.c         Redirections
+src/interne/structures.c  Plateau, historique et minimax
+Tests/                    Tests
+Gestion_de_Projet/        Comptes rendus de réunion
+Build/                    Fichiers compilés (ignorés par git)
 ```
+
+Le Makefile compile automatiquement tout fichier `.c` ajouté dans `src/` ou `src/interne/`.
+
+## Limites
+
+- On ne peut pas encore jouer depuis l'interpréteur : le plateau et minimax ne sont utilisés que par les tests.
+- Un seul pipe par ligne, une seule redirection par commande ; `>>` n'est pas pris en charge.
+- 255 caractères par ligne et 63 arguments par commande au maximum.
+- Pas de `cd`, de variables, de jokers (`*`) ni d'exécution en arrière-plan.
+- Ctrl+C ferme aussi l'interpréteur.
 
 ## Équipe
 
