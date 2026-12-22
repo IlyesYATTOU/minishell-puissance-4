@@ -1,4 +1,6 @@
-main
-test
+# Compilation
 *.o
-Build/test*
+/main
+/test
+/Build/*
+!/Build/.gitkeep

@@ -1,61 +1,47 @@
-# Projet Système - Moteur Puissance 4 parallèle
+# Puissance 4 — Projet Système
 
-## Membres du projet
-- `Bernamont Louis`, groupe 3
-- `Katkova Daria`, groupe 3
-- `Yattou Ilyes`, groupe 4
-- `Zidane Wissem`, groupe 3
+Interpréteur de commandes en C destiné à piloter un moteur de Puissance 4 doté d'une IA. Projet Système de TELECOM Nancy (2026-2027), en cours de développement.
 
+## État du projet
 
-## Arborescence du projet
+| Élément | État sur `main` |
+|---|---|
+| Commandes externes, pipe (`cmd1 \| cmd2`) et redirections (`<`, `>`) | Fait |
+| Plateau, historique, détection de victoire et de match nul | Fait |
+| IA minimax | Fait, pas encore reliée à l'interpréteur |
+| Commandes de jeu (`new`, `config`, `play`, `search`, `moves`, `status`) | Reconnues, sans effet |
 
-```
-.
-├── Build
-├── Gestion_de_Projet
-│   └── Réunions
-├── Makefile
-├── README.md
-├── Tests
-└── src
-    ├── externe.c
-    ├── externe.h
-    └── main.c
-```
+## Compilation et lancement
 
-- Build : contient les fichiers .o du projet
-- Gestion_de_Projet : contient les documents relatifs à la gestion du projet : les comptes rendus de réunions, les diagrammes de Gantt, etc.
-- Source : contient les fichiers sources du projet
-
-## Utililation du projet
-
-Pour compiler le projet:
-```bash
-make
-```
-
-Pour nettoyer le projet (supprimer les fichiers .o et l'exécutable):
+Il faut `make` et un compilateur C avec AddressSanitizer (`gcc` ou `clang`).
 
 ```bash
-make clean
+make        # compile
+make run    # lance l'interpréteur
+make tests  # compile et lance les tests
+make clean  # supprime les fichiers générés
 ```
 
-Pour exécuter le projet :
+Exemple :
 
-```bash
-make run
+```text
+arena-ai> echo bonjour | wc -c
+8
+arena-ai> quit
 ```
 
-Pour lancer les tests unitaires :
+## Structure
 
-```bash
-make tests
+```text
+src/main.c               Boucle de l'interpréteur
+src/externe.c            Commandes externes
+src/pipe.c               Pipes
+src/redirection.c        Redirections
+src/interne/structures.c Plateau, historique et minimax
+Tests/                   Tests unitaires
+Gestion_de_Projet/       Comptes rendus de réunion
 ```
 
-## Gestion du Git
+## Équipe
 
-### Branches principales
-- `main` : contient la version stable du projet
-- `dev` : contient la version de développement du projet
-- `Lot_<lettre_du_lot>/<nom_de_la_feature>` : contient une nouvelle fonctionnalité en cours de développement
-- `Gestion_de_Projet` : contient les documents relatifs à la gestion du projet : les comptes rendus de réunions, les diagrammes de Gantt, etc.
+Louis Bernamont, Daria Katkova, Ilyes Yattou et Wissem Zidane.
