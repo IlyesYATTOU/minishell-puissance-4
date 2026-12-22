@@ -1,4 +1,4 @@
-# Puissance 4 — Projet Système
+# Puissance 4 — Interpréteur de commandes et IA minimax en C
 
 Interpréteur de commandes en C destiné à piloter un moteur de Puissance 4 doté d'une IA. Projet Système de TELECOM Nancy (2026-2027), en cours de développement.
 
