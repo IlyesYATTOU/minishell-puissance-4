@@ -2,6 +2,12 @@
 
 Interpréteur de commandes en C destiné à piloter un moteur de Puissance 4 doté d'une IA. Projet Système de TELECOM Nancy (2026-2027), en cours de développement.
 
+## Aperçu
+
+![Session de l'interpréteur : commandes, pipe, redirections et commande inconnue](captures/session.png)
+
+![Les quatre programmes de test réussis](captures/tests.png)
+
 ## État du projet
 
 | Élément | État sur `main` |
@@ -64,6 +70,7 @@ src/interne/structures.c  Plateau, historique et minimax
 Tests/                    Tests
 Gestion_de_Projet/        Comptes rendus de réunion
 Build/                    Fichiers compilés (ignorés par git)
+captures/                 Images de ce README
 ```
 
 Le Makefile compile automatiquement tout fichier `.c` ajouté dans `src/` ou `src/interne/`.
