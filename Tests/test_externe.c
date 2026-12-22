@@ -1,12 +1,11 @@
-#include "./../src/externe.h"
-#include "test_externe.h"
+#include "../src/analyse.h"
+#include "../src/externe.h"
 #include <stdio.h>
 #include <string.h>
-#include <stdlib.h>
 #include <assert.h>
 #define green(x) "\033[32m" x "\033[0m"
 
-int test_find_redirection_symbole() {
+static void test_find_redirection_symbole(void) {
     char commande1[] = "ls > output.txt";
     char commande2[] = "cat < input.txt";
     char commande3[] = "echo Hello World";
@@ -21,10 +20,9 @@ int test_find_redirection_symbole() {
     assert(result2 != NULL && strcmp(result2, "<") == 0);
     assert(result3 == NULL);
     assert(result4 != NULL && strcmp(result4, ">") == 0);
-    return 0; // All tests passed
 }
 
-int test_find_redirection_file() {
+static void test_find_redirection_file(void) {
     char commande1[] = "ls > output.txt";
     char commande2[] = "cat < input.txt";
     char commande3[] = "echo Hello World";
@@ -39,10 +37,9 @@ int test_find_redirection_file() {
     assert(result2 != NULL && strcmp(result2, "input.txt") == 0);
     assert(result3 == NULL);
     assert(result4 != NULL && strcmp(result4, "result.txt") == 0);
-    return 0; // All tests passed
 }
 
-int test_find_redirection_command() {
+static void test_find_redirection_command(void) {
     char commande1[] = "ls > output.txt";
     char commande2[] = "cat < input.txt";
     char commande3[] = "echo Hello World";
@@ -60,10 +57,9 @@ int test_find_redirection_command() {
     assert(result3 == NULL);
     assert(result4 != NULL && strcmp(result4, "grep 'pattern' file.txt") == 0);
     assert(result5 != NULL && strcmp(result5, "grep .c") == 0);
-    return 0; // All tests passed
 }
 
-int test_quote_handling() {
+static void test_quote_handling(void) {
     char commande1[] = "echo \"Hello | World\" > output.txt";
     char commande2[] = "cat < 'input | file.txt'";
 
@@ -79,14 +75,50 @@ int test_quote_handling() {
     assert(find_pipe_position(pipe_outside_quotes) == 11);
     char redirection_in_quotes[] = "echo \"a>b\"";
     assert(find_redirection_symbol(redirection_in_quotes) == NULL);
-    return 0; // All tests passed
 }
 
-int main() {
+static void test_antislash(void) {
+    char echappe[] = "echo \"a\\\"|b\" | cat";
+    assert(find_pipe_position(echappe) == 13);
+}
+
+static void test_decouper_arguments(void) {
+    char *argv[4];
+
+    char guillemets[] = "  echo \"a  b\"c '' ";
+    assert(decouper_arguments(guillemets, argv, 4) == 3);
+    assert(strcmp(argv[0], "echo") == 0);
+    assert(strcmp(argv[1], "a  bc") == 0);
+    assert(strcmp(argv[2], "") == 0);
+    assert(argv[3] == NULL);
+
+    char limite[] = "a b c ";
+    assert(decouper_arguments(limite, argv, 4) == 3);
+    char trop[] = "a b c d";
+    assert(decouper_arguments(trop, argv, 4) == -1);
+    char ouverts[] = "echo \"abc";
+    assert(decouper_arguments(ouverts, argv, 4) == -1);
+    char vide[] = "   ";
+    assert(decouper_arguments(vide, argv, 4) == 0);
+}
+
+static void test_statut_commande_externe(void) {
+    char succes[] = "true";
+    char echec[] = "sh -c 'exit 3'";
+    char inexistante[] = "commande-qui-n-existe-pas";
+    assert(commande_externe(succes) == 0);
+    assert(commande_externe(echec) == 3);
+    assert(commande_externe(inexistante) == 127);
+}
+
+int main(void) {
     test_find_redirection_symbole();
     test_find_redirection_file();
     test_find_redirection_command();
     test_quote_handling();
+    test_antislash();
+    test_decouper_arguments();
+    test_statut_commande_externe();
     printf(green("test_externe passed!\n"));
     return 0;
 }

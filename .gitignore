@@ -1,6 +1,5 @@
 # Compilation
 *.o
 /main
-/test
 /Build/*
 !/Build/.gitkeep

@@ -1,52 +1,31 @@
 #define _POSIX_C_SOURCE 200809L
 #include "externe.h"
+#include "analyse.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
-#include <sys/wait.h>
 #include <unistd.h>
 
 int find_pipe_position(char *commande) {
-    if (commande == NULL) {
-        return -1;
-    }
-
-    char quote = '\0';
-    for (int i = 0; commande[i] != '\0'; i++) {
-        if (quote != '\0') {
-            if (commande[i] == quote) {
-                quote = '\0';
-            }
-        } else if (commande[i] == '"' || commande[i] == '\'') {
-            quote = commande[i];
-        } else if (commande[i] == '|') {
-            return i;
-        }
-    }
-
-    return -1;
+    char *position = trouver_symbole(commande, "|");
+    return position == NULL ? -1 : (int)(position - commande);
 }
 
-char* get_pipe_command1(char *commande) {
+char *get_pipe_command1(char *commande) {
     int pipe_position = find_pipe_position(commande);
     if (pipe_position == -1) {
         return NULL;
     }
 
-    char *command1 = (char *)malloc(pipe_position + 1);
+    char *command1 = strndup(commande, pipe_position);
     if (command1 == NULL) {
-        perror("malloc");
-        exit(EXIT_FAILURE);
+        perror("strndup");
     }
-
-    strncpy(command1, commande, pipe_position);
-    command1[pipe_position] = '\0';
-
     return command1;
 }
 
-char* get_pipe_command2(char *commande) {
+char *get_pipe_command2(char *commande) {
     int pipe_position = find_pipe_position(commande);
     if (pipe_position == -1) {
         return NULL;
@@ -55,84 +34,64 @@ char* get_pipe_command2(char *commande) {
     char *command2 = strdup(commande + pipe_position + 1);
     if (command2 == NULL) {
         perror("strdup");
-        exit(EXIT_FAILURE);
     }
-
     return command2;
 }
 
-static void executer_commande_pipe(char *commande) {
-    executer_commande_avec_redirection(commande);
+/** Lance une commande dont le descripteur standard `cible` est relié à une extrémité du pipe. */
+static pid_t lancer_cote_pipe(char *commande, int pipefd[2], int extremite, int cible) {
+    pid_t pid = fork();
+    if (pid == -1) {
+        perror("fork");
+    }
+
+    if (pid == 0) {
+        if (dup2(extremite, cible) == -1) {
+            perror("dup2");
+            _exit(1);
+        }
+        close(pipefd[0]);
+        close(pipefd[1]);
+        executer_commande_avec_redirection(commande);
+    }
+
+    return pid;
 }
 
 int apply_command_pipe(char *commande) {
+    int statut = 1;
     char *command1 = get_pipe_command1(commande);
     char *command2 = get_pipe_command2(commande);
 
     if (command1 == NULL || command2 == NULL) {
         fprintf(stderr, "Erreur : commande de pipe invalide\n");
-        free(command1);
-        free(command2);
-        return 1;
-    }
+    } else if (find_pipe_position(command2) != -1) {
+        fprintf(stderr, "Erreur : un seul pipe par commande\n");
+    } else {
+        int pipefd[2];
+        if (pipe(pipefd) == -1) {
+            perror("pipe");
+        } else {
+            pid_t pid1 = lancer_cote_pipe(command1, pipefd, pipefd[1], STDOUT_FILENO);
+            pid_t pid2 = -1;
+            if (pid1 != -1) {
+                pid2 = lancer_cote_pipe(command2, pipefd, pipefd[0], STDIN_FILENO);
+            }
 
-    int pipefd[2];
-    if (pipe(pipefd) == -1) {
-        perror("pipe");
-        free(command1);
-        free(command2);
-        return 1;
-    }
+            close(pipefd[0]);
+            close(pipefd[1]);
 
-    pid_t pid1 = fork();
-    if (pid1 == -1) {
-        perror("fork");
-        close(pipefd[0]);
-        close(pipefd[1]);
-        free(command1);
-        free(command2);
-        return 1;
-    }
-
-    if (pid1 == 0) {
-        if (dup2(pipefd[1], STDOUT_FILENO) == -1) {
-            perror("dup2");
-            _exit(1);
+            // Le premier processus est attendu même si le second n'a pas pu être créé
+            if (pid1 != -1) {
+                attendre_processus(pid1);
+            }
+            if (pid2 != -1) {
+                statut = attendre_processus(pid2);
+            }
         }
-
-        close(pipefd[0]);
-        close(pipefd[1]);
-        executer_commande_pipe(command1);
     }
-
-    pid_t pid2 = fork();
-    if (pid2 == -1) {
-        perror("fork");
-        close(pipefd[0]);
-        close(pipefd[1]);
-        free(command1);
-        free(command2);
-        return 1;
-    }
-
-    if (pid2 == 0) {
-        if (dup2(pipefd[0], STDIN_FILENO) == -1) {
-            perror("dup2");
-            _exit(1);
-        }
-
-        close(pipefd[0]);
-        close(pipefd[1]);
-        executer_commande_pipe(command2);
-    }
-
-    close(pipefd[0]);
-    close(pipefd[1]);
-
-    waitpid(pid1, NULL, 0);
-    waitpid(pid2, NULL, 0);
 
     free(command1);
     free(command2);
-    return 0;
+    return statut;
 }

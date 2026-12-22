@@ -101,19 +101,19 @@ void print_history(Historique *history);
 int check_draw(Board *board);
 
 /**
- * @brief Counts the tiles owned by a player.
- * @param board the board to evaluate.
- * @param player the player whose tiles are counted (0 or 1).
- * @return the number of tiles owned by the player, or 0 for invalid input.
+ * @brief Compte les pions d'un joueur.
+ * @param board le plateau à évaluer.
+ * @param player le joueur dont on compte les pions (0 ou 1).
+ * @return le nombre de pions du joueur, ou 0 si un paramètre est invalide.
  */
 int heuristic(Board *board, int player);
 
 /**
- * @brief Evaluates the best minimax score for the player to move.
- * @param board the board to evaluate; it is not modified.
- * @param player the player to move (0 or 1).
- * @param max_depth the maximum search depth in plies.
- * @return the tile-count advantage for player, or a terminal win/loss score.
+ * @brief Évalue par minimax le meilleur score du joueur au trait.
+ * @param board le plateau à évaluer ; il est rendu inchangé.
+ * @param player le joueur au trait (0 ou 1).
+ * @param max_depth la profondeur maximale de recherche, en demi-coups.
+ * @return l'avance en nombre de pions, ou un score de victoire ou de défaite.
  */
 int minmax(Board *board, int player, int max_depth);
 
